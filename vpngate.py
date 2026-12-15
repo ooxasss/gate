@@ -376,7 +376,7 @@ class Config:
     max_datacenter_per_country: int
     vpngate_extra_mirrors: tuple[str, ...] = DEFAULT_VPNGATE_EXTRA_MIRRORS
     check_retries: int = 1
-	verify_passes:	int	=	1
+    verify_passes:	int	=	1
     edge_per_node: int = 3
     fast_latency_ms: int = 1500
     edge_probe_timeout: float = 3.5
@@ -1379,7 +1379,7 @@ def main() -> None:
 
     check_started = time.time()
     results, timed_out = check_all(unique_nodes, worker_session, cfg)
-	for	pass_index	in	range(1,	cfg.verify_passes	+	1):
+    for	pass_index	in	range(1,	cfg.verify_passes	+	1):
 		verify_keys	=	{f"{r['host']}:{r['port']}"	for	r	in	results	if	r.get("success")}
 		verify_nodes	=	[node	for	node	in	unique_nodes	if	f"{node.host}:{node.port}"	in	verify_keys]
 		if	not	verify_nodes:
