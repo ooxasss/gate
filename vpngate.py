@@ -1385,24 +1385,24 @@ def main() -> None:
         if not verify_nodes:
             break
         verify_results, verify_timed_out = check_all(verify_nodes, worker_session, cfg)
-                timed_out += verify_timed_out
-                verify_by_key = {f"{r['host']}:{r['port']}": r for r in verify_results}
-                removed = 0
-            merged_results = []
-                for result in results:
-                    verify_result = verify_by_key.get(f"{result['host']}:{result['port']}")
-                    if result.get("success") and verify_result is not None and not verify_result.get("success"):
-                        removed += 1
-                        merged_results.append(verify_result)
-                    else:
-                        merged_results.append(result)
-                results = merged_results
-                log("VERIFY", f"复检第 {pass_index} 遍: 复检 {len(verify_nodes)} 个成功节点, 剔除 {removed} 个无效节点")
-            elapsed = time.time() - check_started
-            
-            success = [r for r in results if r.get("success")]
-            failed = [r for r in results if not r.get("success")]
-            worker_errors = [r for r in failed if r.get("worker_error")]
+        timed_out += verify_timed_out
+        verify_by_key = {f"{r['host']}:{r['port']}": r for r in verify_results}
+        removed = 0
+        merged_results = []
+        for result in results:
+            verify_result = verify_by_key.get(f"{result['host']}:{result['port']}")
+            if result.get("success") and verify_result is not None and not verify_result.get("success"):
+                removed += 1
+                merged_results.append(verify_result)
+            else:
+                merged_results.append(result)
+        results = merged_results
+        log("VERIFY", f"复检第 {pass_index} 遍: 复检 {len(verify_nodes)} 个成功节点, 剔除 {removed} 个无效节点")
+    elapsed = time.time() - check_started
+    
+    success = [r for r in results if r.get("success")]
+    failed = [r for r in results if not r.get("success")]
+        worker_errors = [r for r in failed if r.get("worker_error")]
     worker_requests = sum(int(r.get("attempts") or 0) for r in results)
     quota_pct = (worker_requests / CF_FREE_DAILY_REQUESTS) * 100
 
