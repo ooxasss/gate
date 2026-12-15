@@ -1399,10 +1399,10 @@ def main() -> None:
         results = merged_results
         log("VERIFY", f"复检第 {pass_index} 遍: 复检 {len(verify_nodes)} 个成功节点, 剔除 {removed} 个无效节点")
     elapsed = time.time() - check_started
-    
+
     success = [r for r in results if r.get("success")]
     failed = [r for r in results if not r.get("success")]
-        worker_errors = [r for r in failed if r.get("worker_error")]
+    worker_errors = [r for r in failed if r.get("worker_error")]
     worker_requests = sum(int(r.get("attempts") or 0) for r in results)
     quota_pct = (worker_requests / CF_FREE_DAILY_REQUESTS) * 100
 
