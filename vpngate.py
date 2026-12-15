@@ -376,6 +376,7 @@ class Config:
     max_datacenter_per_country: int
     vpngate_extra_mirrors: tuple[str, ...] = DEFAULT_VPNGATE_EXTRA_MIRRORS
     check_retries: int = 1
+	verify_passes:	int	=	1
     edge_per_node: int = 3
     fast_latency_ms: int = 1500
     edge_probe_timeout: float = 3.5
@@ -424,6 +425,7 @@ class Config:
             max_datacenter_per_country=_env_int("MAX_DATACENTER_PER_COUNTRY", 30),
             vpngate_extra_mirrors=extra_mirrors,
             check_retries=_env_int("CHECK_RETRIES", 1, minimum=0),
+			verify_passes=_env_int("VERIFY_PASSES",	1,	minimum=0),
             edge_per_node=_env_int("EDGE_PER_NODE", 3, minimum=1),
             fast_latency_ms=_env_int("FAST_LATENCY_MS", 1500, minimum=0),
             edge_probe_timeout=_env_float("EDGE_PROBE_TIMEOUT", 3.5, minimum=0.5),
@@ -1377,6 +1379,25 @@ def main() -> None:
 
     check_started = time.time()
     results, timed_out = check_all(unique_nodes, worker_session, cfg)
+	for	pass_index	in	range(1,	cfg.verify_passes	+	1):
+		verify_keys	=	{f"{r['host']}:{r['port']}"	for	r	in	results	if	r.get("success")}
+		verify_nodes	=	[node	for	node	in	unique_nodes	if	f"{node.host}:{node.port}"	in	verify_keys]
+		if	not	verify_nodes:
+			break
+		verify_results,	verify_timed_out	=	check_all(verify_nodes,	worker_session,	cfg)
+		timed_out	+=	verify_timed_out
+		verify_by_key	=	{f"{r['host']}:{r['port']}":	r	for	r	in	verify_results}
+		removed	=	0
+		merged_results	=	[]
+		for	result	in	results:
+			verify_result	=	verify_by_key.get(f"{result['host']}:{result['port']}")
+			if	result.get("success")	and	verify_result	is	not	None	and	not	verify_result.get("success"):
+				removed	+=	1
+				merged_results.append(verify_result)
+			else:
+				merged_results.append(result)
+		results	=	merged_results
+		log("VERIFY",	f"复检第	{pass_index}	遍:	复检	{len(verify_nodes)}	个成功节点,	剔除	{removed}	个无效节点")
     elapsed = time.time() - check_started
 
     success = [r for r in results if r.get("success")]
